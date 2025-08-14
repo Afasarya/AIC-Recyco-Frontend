@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { useTheme } from '@/components/providers/ThemeProvider';
+import { useGoogleAuth } from '@/hooks/useGoogleAuth';
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
@@ -31,11 +32,47 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState('');
   
   const { register } = useAuth();
   const { resolvedTheme, setTheme } = useTheme();
+  const { isGoogleLoaded, isInitialized, renderGoogleButton } = useGoogleAuth();
+  const gsiContainerRef = useRef<HTMLDivElement | null>(null);
   const router = useRouter();
+
+  useEffect(() => {
+    if (isGoogleLoaded && isInitialized && gsiContainerRef.current) {
+      renderGoogleButton(gsiContainerRef.current, {
+        theme: resolvedTheme === 'dark' ? 'filled_black' : 'filled_blue',
+        width: '100%',
+        text: 'continue_with',
+        shape: 'pill',
+      });
+    }
+  }, [isGoogleLoaded, isInitialized, renderGoogleButton, resolvedTheme]);
+
+  const handleGoogleSignIn = async () => {
+    try {
+      setGoogleLoading(true);
+      setError('');
+      
+      // Check if Google is available
+      if (!isGoogleLoaded || !isInitialized) {
+        throw new Error('Google Sign-In is not available. Please refresh the page and try again.');
+      }
+      
+      showOneTap();
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError('Google sign in failed');
+      }
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
 
   const toggleTheme = () => {
     setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
@@ -357,6 +394,21 @@ export default function RegisterPage() {
               )}
             </motion.button>
           </form>
+
+          {/* Divider */}
+          <motion.div
+            variants={fadeInUp}
+            className="my-6 flex items-center"
+          >
+            <div className="flex-1 border-t border-gray-200 dark:border-gray-700"></div>
+            <div className="px-4 text-sm text-gray-500 dark:text-gray-400">or</div>
+            <div className="flex-1 border-t border-gray-200 dark:border-gray-700"></div>
+          </motion.div>
+
+          {/* Google Sign In Button (official) */}
+          <motion.div variants={fadeInUp} className="w-full">
+            <div ref={gsiContainerRef} className="w-full flex justify-center" />
+          </motion.div>
 
           {/* Footer */}
           <motion.div

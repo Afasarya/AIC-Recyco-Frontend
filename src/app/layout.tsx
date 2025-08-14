@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import GoogleScriptLoader from "@/components/GoogleScriptLoader";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -42,13 +43,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <link rel="icon" href="/favicon.ico" />
-        <meta name="theme-color" content="#10b981" />
-      </head>
       <body className={`${plusJakartaSans.variable} font-sans antialiased`}>
         <ThemeProvider>
           <AuthProvider>
+            <GoogleScriptLoader />
             {children}
           </AuthProvider>
         </ThemeProvider>
